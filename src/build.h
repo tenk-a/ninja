@@ -280,6 +280,14 @@ struct BuildStatus {
   /// The custom progress status format to use.
   const char* progress_status_format_;
 
+#ifdef __WATCOMC__
+  void SnprintfRate(double rate, char buf[32], const char* format) const {
+    if (rate == -1)
+      std::snprintf(buf, 32, "?");
+    else
+      std::snprintf(buf, 32, format, rate);
+  }
+#else
   template<size_t S>
   void SnprintfRate(double rate, char(&buf)[S], const char* format) const {
     if (rate == -1)
@@ -287,6 +295,7 @@ struct BuildStatus {
     else
       snprintf(buf, S, format, rate);
   }
+#endif
 
   struct RateInfo {
     RateInfo() : rate_(-1) {}

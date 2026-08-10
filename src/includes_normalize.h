@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-struct StringPiece;
+#include "string_piece.h"
 
 /// Utility functions for normalizing include paths on Windows.
 /// TODO: this likely duplicates functionality of CanonicalizePath; refactor.

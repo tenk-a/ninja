@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.15)
 
+if(POLICY CMP0136)
+	cmake_policy(SET CMP0136 NEW)
+endif()
+
 include(CheckIncludeFileCXX)
 include(CheckIPOSupported)
 
@@ -19,6 +23,34 @@ endif()
 if(MSVC)
 	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	string(APPEND CMAKE_CXX_FLAGS " /W4 /GR- /Zc:__cplusplus")
+elseif(WATCOM)
+	set(CCWRAP_ROOT "$ENV{CCWRAP_ROOT}" CACHE PATH "Path to the ccwrap root")
+	if(CCWRAP_ROOT STREQUAL "")
+		get_filename_component(CCWRAP_WATCOM_SAMPLE_DIR
+			"${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+		get_filename_component(CCWRAP_ROOT
+			"${CCWRAP_WATCOM_SAMPLE_DIR}/../.." ABSOLUTE)
+		set(CCWRAP_ROOT "${CCWRAP_ROOT}" CACHE PATH "Path to the ccwrap root" FORCE)
+	endif()
+	if(NOT IS_DIRECTORY "${CCWRAP_ROOT}/watcom")
+		message(FATAL_ERROR
+			"${CCWRAP_ROOT}/watcom does not exist; set CCWRAP_ROOT to the ccwrap root")
+	endif()
+	file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/src/watcom_compat.h" CCWRAP_HEADER)
+	include_directories(BEFORE "${CCWRAP_ROOT}/watcom/std")
+	if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+		set(CCWRAP_LIBRARY_DIR "${CCWRAP_ROOT}/watcom/lib/debug/nt")
+	else()
+		set(CCWRAP_LIBRARY_DIR "${CCWRAP_ROOT}/watcom/lib/nt")
+	endif()
+	# -xst (exception handling: time), NOT -xs/-xss: the table-driven cleanup models
+	# miscompute stack-slot lifetimes at -ot and destroy never-constructed objects.
+	string(APPEND CMAKE_CXX_FLAGS " -fi=${CCWRAP_HEADER} -xst -xr")
+	string(REGEX REPLACE "(^| )-s( |$)" "\\1" CMAKE_CXX_FLAGS_RELEASE
+		"${CMAKE_CXX_FLAGS_RELEASE}")
+	string(APPEND CMAKE_CXX_CREATE_CONSOLE_EXE
+		" option stack=8m commit stack=1m")
+	set(CMAKE_WATCOM_RUNTIME_LIBRARY MultiThreaded)
 else()
 	include(CheckCXXCompilerFlag)
 	check_cxx_compiler_flag(-Wno-deprecated flag_no_deprecated)
@@ -51,6 +83,13 @@ target_include_directories(libninja-re2c PRIVATE src)
 
 # --- Check for 'browse' mode support
 function(check_platform_supports_browse_mode RESULT)
+	if(WIN32)
+		# browse.cc needs fork()/pipe().  Open Watcom ships a <unistd.h> on
+		# Windows, so the header check below is not enough to rule it out.
+		set(${RESULT} "0" PARENT_SCOPE)
+		return()
+	endif()
+
 	# Make sure the inline.sh script works on this platform.
 	# It uses the shell commands such as 'od', which may not be available.
 	execute_process(
@@ -134,6 +173,12 @@ endif()
 # Main executable is library plus main() function.
 add_executable(ninja src/ninja.cc)
 target_link_libraries(ninja PRIVATE libninja libninja-re2c)
+
+if(WATCOM)
+	# ccwrap_header.h selects the library matching the compiler switches using
+	# #pragma library, so only its search directory is needed here.
+	target_link_directories(libninja PUBLIC "${CCWRAP_LIBRARY_DIR}")
+endif()
 
 # Adds browse mode into the ninja binary if it's supported by the host platform.
 if(platform_supports_ninja_browse)

@@ -4,6 +4,7 @@
 *.pdb
 *.ilk
 /build*/
+_build
 /build.ninja
 /ninja
 /ninja.bootstrap

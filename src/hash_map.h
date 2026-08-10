@@ -53,7 +53,7 @@ unsigned int MurmurHash2(const void* key, size_t len) {
   return h;
 }
 
-#if (__cplusplus >= 201103L) || (_MSC_VER >= 1900)
+#if (__cplusplus >= 201103L) || (_MSC_VER >= 1900) || (_CCW_TARGET_CXX >= 2011)
 #include <unordered_map>
 
 namespace std {
@@ -111,7 +111,7 @@ struct hash<StringPiece> {
 /// mapping StringPiece => Foo*.
 template<typename V>
 struct ExternalStringHashMap {
-#if (__cplusplus >= 201103L) || (_MSC_VER >= 1900)
+#if (__cplusplus >= 201103L) || (_MSC_VER >= 1900) || (_CCW_TARGET_CXX >= 2011)
   typedef std::unordered_map<StringPiece, V> Type;
 #elif defined(_MSC_VER)
   typedef hash_map<StringPiece, V, StringPieceCmp> Type;

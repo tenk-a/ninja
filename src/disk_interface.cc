@@ -33,6 +33,12 @@
 #include "metrics.h"
 #include "util.h"
 
+#ifdef __WATCOMC__
+#define TOLOWER_FUNC  (int(*)(int))::tolower
+#else
+#define TOLOWER_FUNC  ::tolower
+#endif
+
 using namespace std;
 
 namespace {
@@ -122,7 +128,7 @@ bool StatAllFilesInDir(const string& dir, map<string, TimeStamp>* stamps,
       // This is the case at least on NTFS under Windows 7.
       continue;
     }
-    transform(lowername.begin(), lowername.end(), lowername.begin(), ::tolower);
+    transform(lowername.begin(), lowername.end(), lowername.begin(), TOLOWER_FUNC);
     stamps->insert(make_pair(lowername,
                              TimeStampFromFileTime(ffd.ftLastWriteTime)));
   } while (FindNextFileA(find_handle, &ffd));
@@ -180,8 +186,8 @@ TimeStamp RealDiskInterface::Stat(const string& path, string* err) const {
     dir = path;
   }
 
-  transform(dir.begin(), dir.end(), dir.begin(), ::tolower);
-  transform(base.begin(), base.end(), base.begin(), ::tolower);
+  transform(dir.begin(), dir.end(), dir.begin(), TOLOWER_FUNC);
+  transform(base.begin(), base.end(), base.begin(), TOLOWER_FUNC);
 
   Cache::iterator ci = cache_.find(dir);
   if (ci == cache_.end()) {

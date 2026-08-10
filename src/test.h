@@ -74,9 +74,9 @@ extern testing::Test* g_current_test;
 #define EXPECT_LE(a, b) \
   g_current_test->Check(a <= b, __FILE__, __LINE__, #a " <= " #b)
 #define EXPECT_TRUE(a) \
-  g_current_test->Check(static_cast<bool>(a), __FILE__, __LINE__, #a)
+  g_current_test->Check(!!(a), __FILE__, __LINE__, #a)
 #define EXPECT_FALSE(a) \
-  g_current_test->Check(!static_cast<bool>(a), __FILE__, __LINE__, #a)
+  g_current_test->Check(!(a), __FILE__, __LINE__, #a)
 
 #define ASSERT_EQ(a, b) \
   if (!EXPECT_EQ(a, b)) { g_current_test->AddAssertionFailure(); return; }

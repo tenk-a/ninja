@@ -21,11 +21,17 @@
 #include <stdint.h>
 #endif
 
+#ifdef __WATCOMC__
+#include <io.h>
+#endif
+
 #include <string>
 #include <vector>
 
 #ifdef _MSC_VER
 #define NORETURN __declspec(noreturn)
+#elif defined(__WATCOMC__)
+#define NORETURN
 #else
 #define NORETURN __attribute__((noreturn))
 #endif

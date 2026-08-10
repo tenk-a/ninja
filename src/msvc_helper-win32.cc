@@ -40,7 +40,7 @@ string EscapeForDepfile(const string& path) {
 }
 
 int CLWrapper::Run(const string& command, string* output) {
-  SECURITY_ATTRIBUTES security_attributes = {};
+  SECURITY_ATTRIBUTES security_attributes = {0};
   security_attributes.nLength = sizeof(SECURITY_ATTRIBUTES);
   security_attributes.bInheritHandle = TRUE;
 
@@ -59,8 +59,8 @@ int CLWrapper::Run(const string& command, string* output) {
   if (!SetHandleInformation(stdout_read, HANDLE_FLAG_INHERIT, 0))
     Win32Fatal("SetHandleInformation");
 
-  PROCESS_INFORMATION process_info = {};
-  STARTUPINFOA startup_info = {};
+  PROCESS_INFORMATION process_info = {0};
+  STARTUPINFOA startup_info = {0};
   startup_info.cb = sizeof(STARTUPINFOA);
   startup_info.hStdInput = nul;
   startup_info.hStdError = ::GetStdHandle(STD_ERROR_HANDLE);

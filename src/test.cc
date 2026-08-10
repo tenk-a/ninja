@@ -50,11 +50,19 @@ namespace {
 #ifdef _WIN32
 /// Windows has no mkdtemp.  Implement it in terms of _mktemp_s.
 char* mkdtemp(char* name_template) {
+#ifdef __WATCOMC__
+  if (_mktemp(name_template) == NULL) {
+    perror("_mktemp");
+    return NULL;
+  }
+  int err = 0;
+#else
   int err = _mktemp_s(name_template, strlen(name_template) + 1);
   if (err < 0) {
     perror("_mktemp_s");
     return NULL;
   }
+#endif
 
   err = _mkdir(name_template);
   if (err < 0) {

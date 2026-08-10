@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "watcom",
+      "displayName": "Open Watcom 2.0 (Win32) + ccwrap -- release",
+      "description": "ccwrap is reached through INCLUDE / LIB; pass -DCCWRAP_ROOT= only if they do not carry it. Exception model is -xst (see CMakeLists.txt).",
+      "generator": "Watcom WMake",
+      "binaryDir": "${sourceDir}/_build/watcom",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "wcl386",
+        "CMAKE_CXX_COMPILER": "wcl386",
+        "CMAKE_CXX_FLAGS": "-w3 -bt=nt",
+        "CMAKE_C_FLAGS": "-w3 -bt=nt"
+      }
+    },
+    {
+      "name": "watcom-debug",
+      "inherits": "watcom",
+      "displayName": "Open Watcom 2.0 (Win32) + ccwrap -- debug",
+      "binaryDir": "${sourceDir}/_build/watcom-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS_DEBUG": "-d1",
+        "CMAKE_C_FLAGS_DEBUG": "-d1"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "watcom",
+      "configurePreset": "watcom"
+    },
+    {
+      "name": "watcom-debug",
+      "configurePreset": "watcom-debug"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "watcom",
+      "configurePreset": "watcom",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "watcom-debug",
+      "configurePreset": "watcom-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
